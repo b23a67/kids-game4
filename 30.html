@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>智慧拼图小游戏</title>
+    <style>
+        body { text-align: center; font-family: Arial; }
+        .puzzle-container {
+            display: grid;
+            grid-template-columns: repeat(3, 80px);
+            gap: 5px;
+            margin: 20px auto;
+            width: 250px;
+        }
+        .puzzle-item {
+            width: 80px;
+            height: 80px;
+            background: #4CAF50;
+            color: white;
+            font-size: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+        }
+        .empty { background: #eee; cursor: default; }
+        button {
+            padding: 10px 20px;
+            font-size: 16px;
+            background: #2196F3;
+            color: white;
+            border: none;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+    <h1>智慧拼图</h1>
+    <div class="puzzle-container" id="puzzle"></div>
+    <button onclick="shufflePuzzle()">打乱拼图</button>
+    <p id="message"></p>
+
+    <script>
+        const puzzle = document.getElementById('puzzle');
+        const message = document.getElementById('message');
+        // 拼图初始顺序（0代表空位）
+        let puzzleArr = [1, 2, 3, 4, 5, 6, 7, 8, 0];
+        const winArr = [1, 2, 3, 4, 5, 6, 7, 8, 0];
+
+        // 初始化拼图
+        function initPuzzle() {
+            puzzle.innerHTML = '';
+            puzzleArr.forEach((num, index) => {
+                const item = document.createElement('div');
+                item.className = num === 0 ? 'puzzle-item empty' : 'puzzle-item';
+                item.textContent = num === 0 ? '' : num;
+                item.dataset.index = index;
+                if (num !== 0) {
+                    item.addEventListener('click', moveItem);
+                }
+                puzzle.appendChild(item);
+            });
+            checkWin();
+        }
+
+        // 移动拼图块
+        function moveItem() {
+            const currentIndex = parseInt(this.dataset.index);
+            const emptyIndex = puzzleArr.indexOf(0);
+            // 判断是否可以移动（上下左右相邻）
+            const canMove = [
+                emptyIndex - 3, // 上
+                emptyIndex + 3, // 下
+                emptyIndex - 1, // 左
+                emptyIndex + 1  // 右
+            ].includes(currentIndex);
+            
+            if (canMove) {
+                // 交换位置
+                [puzzleArr[currentIndex], puzzleArr[emptyIndex]] = [puzzleArr[emptyIndex], puzzleArr[currentIndex]];
+                initPuzzle();
+            }
+        }
+
+        // 打乱拼图
+        function shufflePuzzle() {
+            // 随机交换位置（确保可还原）
+            for (let i = 0; i < 100; i++) {
+                const emptyIndex = puzzleArr.indexOf(0);
+                const possibleMoves = [];
+                // 找可移动的位置
+                if (emptyIndex > 2) possibleMoves.push(emptyIndex - 3); // 上
+                if (emptyIndex < 6) possibleMoves.push(emptyIndex + 3); // 下
+                if (emptyIndex % 3 !== 0) possibleMoves.push(emptyIndex - 1); // 左
+                if (emptyIndex % 3 !== 2) possibleMoves.push(emptyIndex + 1); // 右
+                // 随机选一个移动
+                const randomIndex = possibleMoves[Math.floor(Math.random() * possibleMoves.length)];
+                [puzzleArr[emptyIndex], puzzleArr[randomIndex]] = [puzzleArr[randomIndex], puzzleArr[emptyIndex]];
+            }
+            initPuzzle();
+            message.textContent = '';
+        }
+
+        // 检查是否完成
+        function checkWin() {
+            if (JSON.stringify(puzzleArr) === JSON.stringify(winArr)) {
+                message.textContent = '太棒了！拼图完成！';
+            }
+        }
+
+        // 初始化
+        initPuzzle();
+    </script>
+</body>
+</html>
